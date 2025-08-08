@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consulta Base de Datos</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background-color: #f2f2f2; }
+    .filter-section { background: #fff; padding: 15px; margin-bottom: 15px; border-radius: 5px; box-shadow: 0 0 5px rgba(0,0,0,0.1); }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+    .filter-item { flex: 1; min-width: 150px; }
+  </style>
+</head>
+<body>
+  <h1>Consulta Base de Datos</h1>
+  
+  <!-- Sección de Filtros -->
+  <div class="filter-section">
+    <h2>Filtros</h2>
+    <div class="filter-row">
+      <div class="filter-item">
+        <label for="filtro-empresa">Empresa:</label>
+        <select id="filtro-empresa">
+          <option value="">Todas</option>
+          <option value="Servientrega">Servientrega</option>
+          <option value="Interrapidisimo">Interrapidisimo</option>
+          <option value="Coordinadora">Coordinadora</option>
+        </select>
+      </div>
+      <div class="filter-item">
+        <label for="filtro-peso">Peso (kg):</label>
+        <select id="filtro-peso">
+          <option value="">Todos</option>
+          <option value="2">2</option>
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="15">15</option>
+          <option value="20">20</option>
+          <option value="25">25</option>
+          <option value="30">30</option>
+        </select>
+      </div>
+      <div class="filter-item">
+        <label for="filtro-transporte">Tipo Transporte:</label>
+        <select id="filtro-transporte">
+          <option value="">Todos</option>
+          <option value="Terrestre">Terrestre</option>
+          <option value="Aéreo">Aéreo</option>
+        </select>
+      </div>
+    </div>
+    <button onclick="aplicarFiltros()">Filtrar</button>
+    <button onclick="resetFiltros()">Resetear</button>
+  </div>
+  
+  <!-- Tabla de Resultados -->
+  <table id="tabla-resultados">
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Empresa</th>
+        <th>Origen</th>
+        <th>Destino</th>
+        <th>Peso</th>
+        <th>Valor Declarado</th>
+        <th>Servicio</th>
+        <th>Tiempo Entrega</th>
+        <th>Transporte</th>
+        <th>Precio</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for res in resultados %}
+      <tr data-empresa="{{ res.empresa }}" data-peso="{{ res.peso }}" data-transporte="{{ res.transporte }}">
+        <td>{{ res.fecha_consulta }}</td>
+        <td>{{ res.empresa }}</td>
+        <td>{{ res.origen }}</td>
+        <td>{{ res.destino }}</td>
+        <td>{{ res.peso }}</td>
+        <td>{{ res.valor_declarado }}</td>
+        <td>{{ res.servicio }}</td>
+        <td>24 horas</td>
+        <td>{{ res.transporte }}</td>
+        <td>{{ res.precio }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  
+  <script>
+    function aplicarFiltros() {
+      const empresaFiltro = document.getElementById('filtro-empresa').value;
+      const pesoFiltro = document.getElementById('filtro-peso').value;
+      const transporteFiltro = document.getElementById('filtro-transporte').value;
+      
+      const filas = document.querySelectorAll('#tabla-resultados tbody tr');
+      
+      filas.forEach(fila => {
+        const empresa = fila.getAttribute('data-empresa');
+        const peso = fila.getAttribute('data-peso');
+        const transporte = fila.getAttribute('data-transporte');
+        
+        const empresaMatch = !empresaFiltro || empresa === empresaFiltro;
+        const pesoMatch = !pesoFiltro || peso === pesoFiltro;
+        const transporteMatch = !transporteFiltro || transporte === transporteFiltro;
+        
+        if (empresaMatch && pesoMatch && transporteMatch) {
+          fila.style.display = '';
+        } else {
+          fila.style.display = 'none';
+        }
+      });
+    }
+    
+    function resetFiltros() {
+      document.getElementById('filtro-empresa').value = '';
+      document.getElementById('filtro-peso').value = '';
+      document.getElementById('filtro-transporte').value = '';
+      aplicarFiltros();
+    }
+  </script>
+</body>
+</html>

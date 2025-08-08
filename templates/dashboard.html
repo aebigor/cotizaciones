@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cotizador Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <!-- Agregar FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --naranja-boton: #fe8f03;
+            --naranja-aviso: #ffd9b0;
+            --azul-iconos: #f1f4f9;
+            --rojo-alto: #c62828;
+            --verde-bajo: #2e7d32;
+            --fondo-rojo: #ffcdd2;
+            --fondo-verde: #c8e6c9;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: white;
+        }
+
+        .btn-naranja {
+            background-color: var(--naranja-boton);
+            color: white;
+            border-radius: 9999px;
+            padding: 0.75rem 1rem;
+            font-weight: 500;
+            width: 100%;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .btn-naranja:hover {
+            background-color: #e07e00;
+        }
+
+        .aviso-naranja {
+            background-color: var(--naranja-aviso);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .input-redondeado {
+            border-radius: 9999px;
+            border: 1px solid #e2e8f0;
+            padding: 0.75rem 1rem;
+            width: 100%;
+            background-color: var(--azul-iconos);
+        }
+
+        .input-redondeado:focus {
+            outline: none;
+            border-color: var(--naranja-boton);
+        }
+
+        .seccion {
+            background-color: white;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .seccion-aviso {
+            background-color: var(--naranja-aviso);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .contenedor-principal {
+            max-width: 100%;
+            padding: 1rem;
+            margin: 0 auto;
+        }
+
+        .titulo-seccion {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .logo {
+            max-width: 150px;
+            height: auto;
+        }
+
+        .titulo-principal {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-file {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px dashed #ccc;
+            border-radius: 0.5rem;
+            background-color: var(--azul-iconos);
+        }
+
+        .input-file::file-selector-button {
+            background-color: var(--naranja-boton);
+            color: white;
+            border: none;
+            border-radius: 9999px;
+            padding: 0.5rem 1rem;
+            margin-right: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .input-file::file-selector-button:hover {
+            background-color: #e07e00;
+        }
+
+        .tabla-resultados {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .tabla-resultados th {
+            background-color: var(--azul-iconos);
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .tabla-resultados td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .tabla-resultados tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .precio-alto {
+            background-color: var(--fondo-rojo);
+            color: var(--rojo-alto);
+            font-weight: bold;
+        }
+
+        .precio-bajo {
+            background-color: var(--fondo-verde);
+            color: var(--verde-bajo);
+            font-weight: bold;
+        }
+
+        .leyenda-precios {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .leyenda-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .leyenda-color {
+            width: 1rem;
+            height: 1rem;
+            border-radius: 0.25rem;
+        }
+
+        .botones-acciones {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .contenedor-principal {
+                max-width: 1024px;
+            }
+
+            .grid-2-cols {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .grid-desktop {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+
+            .botones-acciones {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1rem;
+                margin-bottom: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor-principal">
+        <div class="logo-container">
+            <img src="{{ url_for('static', filename='servitel.png') }}" alt="Logo Servitel" class="logo">
+        </div>
+
+        <h1 class="titulo-principal">Dashboard de Cotización</h1>
+
+        <div class="grid-desktop">
+            <div class="seccion">
+                <h2 class="titulo-seccion">Consulta única</h2>
+                <div class="seccion-aviso">
+                    <p>✓ Cotización automática para 2kg y $50.000 valor declarado</p>
+                </div>
+
+                <div id="loadingIndicator" class="hidden text-center my-4 text-orange-500 font-semibold">
+                    <i class="fas fa-spinner fa-spin mr-2"></i> Consultando la base de datos...
+                </div>
+                
+                <form action="{{ url_for('execute') }}" method="post">
+                    <div class="mb-4">
+                        <label class="block mb-2">Origen</label>
+                        <input type="text" name="origen" value="Bogotá" required class="input-redondeado">
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block mb-2">Destino</label>
+                        <input type="text" name="destino" value="Medellín" required class="input-redondeado">
+                    </div>
+
+                    <div class="mb-4 grid-2-cols">
+                        <div>
+                            <label class="block mb-2">Peso</label>
+                            <input type="text" name="peso" value="2" required class="input-redondeado">
+                        </div>
+
+                        <div>
+                            <label class="block mb-2">Valor</label>
+                            <input type="text" name="valor" value="50000" required class="input-redondeado">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-naranja">Ejecutar consulta</button>
+                </form>
+            </div>
+
+            <div class="seccion" style="background-color: var(--azul-iconos);">
+                <h2 class="titulo-seccion">Consulta masiva (Subir Excel)</h2>
+                <div class="seccion-aviso">
+                    <p>✓ Formato requerido: columnas 'origen' y 'destino'</p>
+                </div>
+
+                <form action="{{ url_for('upload') }}" method="post" enctype="multipart/form-data">
+                    <div class="mb-4">
+                        <label class="block mb-2">Archivo Excel</label>
+                        <input type="file" name="excel_file" accept=".xlsx" required class="input-file">
+                    </div>
+
+                    <button type="submit" class="btn-naranja">Ejecutar consulta</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="botones-acciones mt-6">
+            <a href="{{ url_for('download') }}" class="btn-naranja flex items-center justify-center">
+                <span>Descargar General</span>
+            </a>
+
+            <a href="{{ url_for('consulta_db') }}" class="btn-naranja flex items-center justify-center">
+                <span>Ver Consultas</span>
+            </a>
+
+            <a href="{{ url_for('download_unificado') }}" class="btn-naranja flex items-center justify-center">
+                <span>Descargar Unificado</span>
+            </a>
+        </div>
+
+        {% if resultados %}
+        <div class="seccion">
+            <h2 class="titulo-seccion">Resultados</h2>
+            
+            <div class="leyenda-precios">
+                <div class="leyenda-item">
+                    <div class="leyenda-color" style="background-color: var(--fondo-rojo);"></div>
+                    <span>Precio más alto</span>
+                </div>
+                <div class="leyenda-item">
+                    <div class="leyenda-color" style="background-color: var(--fondo-verde);"></div>
+                    <span>Precio más bajo</span>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="tabla-resultados">
+                    <thead>
+                        <tr>
+                            <th>Empresa</th>
+                            <th>Origen</th>
+                            <th>Destino</th>
+                            <th>Peso</th>
+                            <th>Valor</th>
+                            <th>Servicio</th>
+                            <th>Precio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for res in resultados %}
+                        <tr>
+                            <td>{{ res.empresa }}</td>
+                            <td>{{ res.origen }}</td>
+                            <td>{{ res.destino }}</td>
+                            <td>{{ res.peso }}</td>
+                            <td>{{ res.valor_declarado }}</td>
+                            <td>{{ res.servicio }}</td>
+                            <td class="precio">{{ res.precio }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <footer class="text-center text-gray-500 text-sm mt-8">
+            © 2023 Servitel Tecnología. Todos los derechos reservados.
+        </footer>
+    </div>
+
+    <script>
+        function highlightPricesByWeight() {
+            const rows = document.querySelectorAll('.tabla-resultados tbody tr');
+            if (rows.length === 0) return;
+
+            // Agrupar filas por peso
+            const pricesByWeight = {};
+            rows.forEach(row => {
+                const weightCell = row.querySelector('td:nth-child(4)');
+                const priceCell = row.querySelector('td:last-child');
+                const weight = weightCell.textContent.trim();
+                const price = parseFloat(priceCell.textContent.replace(/[^\d.-]/g, ''));
+
+                if (!pricesByWeight[weight]) {
+                    pricesByWeight[weight] = [];
+                }
+                pricesByWeight[weight].push({
+                    element: priceCell,
+                    value: price,
+                    row: row
+                });
+            });
+
+            // Resaltar precios por cada grupo de peso
+            Object.values(pricesByWeight).forEach(group => {
+                const maxPrice = Math.max(...group.map(p => p.value));
+                const minPrice = Math.min(...group.map(p => p.value));
+
+                group.forEach(price => {
+                    // Resetear estilos previos
+                    price.element.classList.remove('precio-alto', 'precio-bajo');
+                    
+                    if (price.value === maxPrice) {
+                        price.element.classList.add('precio-alto');
+                    }
+                    if (price.value === minPrice) {
+                        price.element.classList.add('precio-bajo');
+                    }
+                });
+            });
+        }
+
+        // Ejecutar cuando se carga la página
+        document.addEventListener('DOMContentLoaded', highlightPricesByWeight);
+
+        // Ejecutar cuando se actualizan los resultados (si tienes AJAX)
+        document.addEventListener('resultadosActualizados', highlightPricesByWeight);
+    </script>
+    <script>
+        document.querySelectorAll("form[action='{{ url_for('execute') }}']").forEach(form => {
+            form.addEventListener("submit", () => {
+                document.getElementById("loadingIndicator").classList.remove("hidden");
+            });
+        });
+    </script>
+        
+    </script>
+</body>
+</html>
